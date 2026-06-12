@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Descubre la Química</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b3a4b">
+<style>
+  :root{
+    --bg: #0f2027;
+    --bg-card: #16323f;
+    --accent: #5ed3b3;
+    --accent-2: #f2a154;
+    --text: #eaf6f6;
+    --text-dim: #9fb8bd;
+    --line: #28505e;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body{
+    background-image:
+      radial-gradient(circle at 85% 8%, rgba(94,211,179,0.10), transparent 40%),
+      radial-gradient(circle at 10% 90%, rgba(242,161,84,0.08), transparent 40%);
+  }
+  .app{ max-width: 480px; margin: 0 auto; min-height:100vh; display:flex; flex-direction:column;}
+
+  header.topbar{
+    padding: 18px 20px 14px;
+    display:flex; align-items:center; gap:12px;
+    border-bottom: 1px solid var(--line);
+    position: sticky; top:0; background: var(--bg); z-index:10;
+  }
+  .back-btn{
+    width:38px; height:38px; border-radius:10px;
+    background: var(--bg-card); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--accent); font-size:20px; cursor:pointer; flex-shrink:0;
+    transition: background .15s;
+  }
+  .back-btn:active{ background: var(--line); }
+  .back-btn.hidden{ visibility:hidden; }
+  .titles{ flex:1; min-width:0; }
+  .titles h1{
+    font-size: 1.05rem; font-weight:700; letter-spacing:.2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .titles .eyebrow{
+    font-size:.7rem; text-transform:uppercase; letter-spacing:1.5px;
+    color: var(--accent); font-weight:600; margin-bottom:2px;
+  }
+
+  main{ flex:1; padding: 20px; padding-bottom: 40px; }
+
+  /* HOME */
+  .hero{
+    text-align:center; padding: 18px 10px 26px;
+  }
+  .hero .molecule{
+    width:74px; height:74px; margin: 0 auto 14px;
+  }
+  .hero h2{
+    font-size:1.5rem; line-height:1.25; font-weight:800;
+  }
+  .hero h2 span{ color: var(--accent); }
+  .hero p{
+    color: var(--text-dim); font-size:.92rem; margin-top:8px; line-height:1.5;
+  }
+
+  .grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .topic-card{
+    background: var(--bg-card);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 14px;
+    text-decoration:none; color:var(--text);
+    display:flex; flex-direction:column; gap:10px;
+    cursor:pointer; transition: transform .12s, border-color .12s;
+    min-height: 128px; justify-content:flex-end;
+    position:relative; overflow:hidden;
+  }
+  .topic-card:active{ transform: scale(0.97); }
+  .topic-card .icon{
+    font-size: 1.9rem; line-height:1;
+  }
+  .topic-card .name{
+    font-weight:700; font-size: .98rem; line-height:1.25;
+  }
+  .topic-card .count{
+    font-size:.72rem; color: var(--text-dim); font-weight:500;
+  }
+  .topic-card .accent-bar{
+    position:absolute; top:0; left:0; right:0; height:3px;
+  }
+
+  /* LIST (subtemas / links) */
+  .section-label{
+    font-size:.72rem; text-transform:uppercase; letter-spacing:1.5px;
+    color: var(--accent); font-weight:700; margin: 6px 0 12px;
+  }
+  .list{ display:flex; flex-direction:column; gap:10px; }
+  .list-item{
+    background: var(--bg-card);
+    border:1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    display:flex; align-items:center; gap:14px;
+    text-decoration:none; color: var(--text);
+    cursor:pointer; transition: border-color .12s, background .12s;
+  }
+  .list-item:active{ background:#1c3d4c; }
+  .list-item .num{
+    width:34px; height:34px; border-radius:9px;
+    background: rgba(94,211,179,0.12); color: var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:.85rem; flex-shrink:0;
+  }
+  .list-item .body{ flex:1; min-width:0; }
+  .list-item .body .title{ font-weight:700; font-size:.94rem; margin-bottom:2px; }
+  .list-item .body .desc{ font-size:.78rem; color: var(--text-dim); line-height:1.4; }
+  .list-item .arrow{ color: var(--text-dim); font-size:1.2rem; flex-shrink:0; }
+
+  /* LINK CARDS */
+  .link-card{
+    background: var(--bg-card);
+    border:1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    display:block;
+    text-decoration:none; color: var(--text);
+    margin-bottom:10px;
+    transition: border-color .12s;
+  }
+  .link-card:active{ border-color: var(--accent); }
+  .link-card .src{
+    font-size:.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color: var(--accent-2); margin-bottom:6px;
+  }
+  .link-card .ttl{ font-weight:700; font-size:.95rem; margin-bottom:6px; line-height:1.3; }
+  .link-card .desc{ font-size:.8rem; color: var(--text-dim); line-height:1.45; }
+  .link-card .go{
+    margin-top:10px; display:flex; align-items:center; gap:6px;
+    font-size:.75rem; color: var(--accent); font-weight:700;
+  }
+
+  .note{
+    margin-top: 18px;
+    font-size:.75rem; color: var(--text-dim);
+    text-align:center; line-height:1.6;
+    border-top:1px solid var(--line); padding-top:14px;
+  }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; animation: fadein .2s ease; }
+  @keyframes fadein{ from{opacity:0; transform: translateY(6px);} to{opacity:1; transform:none;} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="back-btn hidden" id="backBtn" onclick="goBack()">&#8592;</div>
+    <div class="titles">
+      <div class="eyebrow" id="eyebrow">Grado 10° y 11°</div>
+      <h1 id="screenTitle">Descubre la Química</h1>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HOME -->
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <svg class="molecule" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="50" y1="50" x2="20" y2="30" stroke="#5ed3b3" stroke-width="3"/>
+          <line x1="50" y1="50" x2="80" y2="30" stroke="#5ed3b3" stroke-width="3"/>
+          <line x1="50" y1="50" x2="50" y2="85" stroke="#5ed3b3" stroke-width="3"/>
+          <line x1="50" y1="50" x2="78" y2="68" stroke="#f2a154" stroke-width="3"/>
+          <circle cx="50" cy="50" r="13" fill="#16323f" stroke="#5ed3b3" stroke-width="3"/>
+          <circle cx="20" cy="30" r="9" fill="#16323f" stroke="#5ed3b3" stroke-width="3"/>
+          <circle cx="80" cy="30" r="9" fill="#16323f" stroke="#5ed3b3" stroke-width="3"/>
+          <circle cx="50" cy="85" r="9" fill="#16323f" stroke="#5ed3b3" stroke-width="3"/>
+          <circle cx="78" cy="68" r="9" fill="#16323f" stroke="#f2a154" stroke-width="3"/>
+        </svg>
+        <h2>Explora la <span>química</span> a tu propio ritmo</h2>
+        <p>Elige un tema para descubrir sus subtemas y acceder a recursos confiables de instituciones académicas.</p>
+      </div>
+
+      <div class="grid" id="topicsGrid"></div>
+
+      <div class="note">
+        Todos los enlaces dirigen a fuentes académicas reconocidas como Khan Academy, libros de texto abiertos y portales educativos universitarios.
+      </div>
+    </section>
+
+    <!-- SUBTOPICS -->
+    <section class="screen" id="screen-subtopics">
+      <div class="section-label">Selecciona un subtema</div>
+      <div class="list" id="subtopicsList"></div>
+    </section>
+
+    <!-- LINKS -->
+    <section class="screen" id="screen-links">
+      <div class="section-label">Recursos recomendados</div>
+      <div id="linksList"></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+const DATA = {
+  tabla_periodica: {
+    name: "Tabla Periódica",
+    icon: "🧪",
+    color: "#5ed3b3",
+    subtopics: {
+      historia: {
+        title: "Historia y organización de la tabla periódica",
+        desc: "Cómo se construyó y organizó la tabla periódica moderna.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"La tabla periódica", desc:"Capítulo del libro de texto universitario abierto sobre el origen y la organización de la tabla periódica.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/2-5-la-tabla-periodica"},
+          {src:"Khan Academy", title:"Tabla periódica (curso de química)", desc:"Unidad completa sobre la tabla periódica, sus grupos y enlaces químicos.", url:"https://es.khanacademy.org/science/chemistry/periodic-table"}
+        ]
+      },
+      grupos_periodos: {
+        title: "Grupos, periodos y configuración electrónica",
+        desc: "Familias de elementos, periodos y su relación con los electrones.",
+        links: [
+          {src:"Khan Academy", title:"Repaso de la tabla periódica", desc:"Artículo de repaso sobre grupos, periodos y estructura general de la tabla.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:estructura-atomica/xa105e22a677145a0:tabla-periodica/a/246-repaso-de-tabla-peridica"},
+          {src:"Khan Academy", title:"Práctica de la tabla periódica", desc:"Ejercicios interactivos sobre la tabla periódica y configuración electrónica.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:estructura-atomica/xa105e22a677145a0:tabla-periodica/e/pr-ctica-de-tabla-peri-dica"}
+        ]
+      },
+      propiedades_periodicas: {
+        title: "Propiedades periódicas (electronegatividad, radio atómico, etc.)",
+        desc: "Tendencias de electronegatividad, energía de ionización y radio atómico.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Variaciones periódicas de las propiedades de los elementos", desc:"Explicación detallada de cómo varían el radio atómico, la energía de ionización y la electronegatividad.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/6-5-variaciones-periodicas-de-las-propiedades-de-los-elementos"}
+        ]
+      },
+      metales_no_metales: {
+        title: "Metales, no metales y metaloides",
+        desc: "Clasificación general de los elementos según sus propiedades.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"La tabla periódica: metales, no metales y metaloides", desc:"Cómo identificar metales, no metales y metaloides según su ubicación en la tabla.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/2-5-la-tabla-periodica"},
+          {src:"National Geographic España", title:"La tabla periódica, la forma de ordenar los elementos químicos", desc:"Artículo divulgativo sobre la clasificación y organización de los elementos.", url:"https://www.nationalgeographic.com.es/ciencia/tabla-periodica-forma-ordenar-elementos-quimicos_15988"}
+        ]
+      }
+    }
+  },
+
+  compuestos: {
+    name: "Compuestos",
+    icon: "⚗️",
+    color: "#f2a154",
+    subtopics: {
+      enlace_quimico: {
+        title: "Enlace químico (iónico, covalente, metálico)",
+        desc: "Cómo se forman los compuestos a partir de los enlaces entre átomos.",
+        links: [
+          {src:"Khan Academy", title:"Unidad: Enlaces químicos", desc:"Unidad completa sobre tipos de enlace químico: iónico, covalente y metálico.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:enlaces-quimicos"},
+          {src:"Khan Academy", title:"Práctica: Enlaces químicos", desc:"Ejercicios interactivos para identificar y comparar tipos de enlaces.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:enlaces-quimicos/xa105e22a677145a0:tipos-de-enlace-quimico/e/chemical-bonds"}
+        ]
+      },
+      nomenclatura_inorganica: {
+        title: "Nomenclatura de compuestos inorgánicos",
+        desc: "Reglas para nombrar óxidos, hidróxidos, ácidos y sales.",
+        links: [
+          {src:"Khan Academy", title:"Funciones químicas inorgánicas", desc:"Artículo sobre los principales grupos de compuestos inorgánicos y su nomenclatura.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:enlaces-quimicos/xa105e22a677145a0:funciones-quimicas-inorganicas/a/352-funciones-qumicas-inorgnicas"}
+        ]
+      },
+      formulas_quimicas: {
+        title: "Moléculas, fórmulas y compuestos",
+        desc: "Diferencia entre fórmula molecular, empírica y estructural.",
+        links: [
+          {src:"Khan Academy", title:"Moléculas y compuestos", desc:"Artículo sobre cómo se representan los compuestos mediante fórmulas químicas.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:enlaces-quimicos/xa105e22a677145a0:compuestos/a/paul-article-2"},
+          {src:"OpenStax - Química 2ed", title:"Fórmulas químicas", desc:"Capítulo sobre fórmulas moleculares, empíricas y estructurales.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/2-4-formulas-quimicas"}
+        ]
+      },
+      compuestos_organicos_intro: {
+        title: "Introducción a los compuestos orgánicos",
+        desc: "Diferencias generales entre compuestos orgánicos e inorgánicos.",
+        links: [
+          {src:"Khan Academy", title:"Unidad: Química orgánica", desc:"Introducción a los compuestos basados en carbono y sus características generales.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:quimica-organica"}
+        ]
+      }
+    }
+  },
+
+  estados_materia: {
+    name: "Estados de la Materia",
+    icon: "💧",
+    color: "#7ec8e3",
+    subtopics: {
+      solido_liquido_gas: {
+        title: "Sólido, líquido y gas",
+        desc: "Características y modelo de partículas de los tres estados clásicos.",
+        links: [
+          {src:"Khan Academy", title:"Unidad: Estados de la materia", desc:"Unidad completa con videos y artículos sobre los estados de la materia.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:estados-de-la-materia"},
+          {src:"OpenStax - Química 2ed", title:"Fases y clasificación de la materia", desc:"Capítulo introductorio sobre los estados sólido, líquido y gaseoso.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/1-2-fases-y-clasificacion-de-la-materia"}
+        ]
+      },
+      cambios_estado: {
+        title: "Cambios de estado y diagramas de fases",
+        desc: "Fusión, ebullición, condensación, sublimación y diagramas de fase.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Transiciones de fase", desc:"Explicación de los cambios de estado y los diagramas de fase con ejemplos.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/10-3-transiciones-de-fase"}
+        ]
+      },
+      gases_ideales: {
+        title: "Leyes de los gases ideales",
+        desc: "Relaciones entre presión, volumen, temperatura y cantidad de gas.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"La ley de los gases ideales", desc:"Explicación de la ecuación PV = nRT y sus aplicaciones.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/9-2-relaciones-entre-presion-volumen-cantidad-y-temperatura-la-ley-de-los-gases-ideales"},
+          {src:"Khan Academy", title:"Ecuación de gas ideal: ejemplo", desc:"Video con ejemplo resuelto usando la ecuación de los gases ideales.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:estados-de-la-materia/xa105e22a677145a0:estado-gaseoso/v/ideal-gas-equation-example-3"}
+        ]
+      },
+      fuerzas_intermoleculares: {
+        title: "Fuerzas intermoleculares",
+        desc: "Fuerzas de Van der Waals, puentes de hidrógeno y su efecto en la materia.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Fuerzas intermoleculares", desc:"Capítulo sobre las fuerzas de Van der Waals, puentes de hidrógeno y su efecto en los estados de la materia.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/10-1-fuerzas-intermoleculares"}
+        ]
+      }
+    }
+  },
+
+  reacciones_quimicas: {
+    name: "Reacciones Químicas",
+    icon: "🔥",
+    color: "#ff7676",
+    subtopics: {
+      tipos_reacciones: {
+        title: "Tipos de reacciones químicas",
+        desc: "Síntesis, descomposición, sustitución y combustión.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Clasificación de las reacciones químicas", desc:"Capítulo sobre los principales tipos de reacciones: precipitación, ácido-base y redox.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/4-2-clasificacion-de-las-reacciones-quimicas"},
+          {src:"Khan Academy", title:"Unidad: Reacciones químicas (estequiometría)", desc:"Unidad completa sobre reacciones químicas y cómo representarlas.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:estequiometria"}
+        ]
+      },
+      balanceo_ecuaciones: {
+        title: "Balanceo de ecuaciones químicas",
+        desc: "Cómo igualar el número de átomos en reactivos y productos.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Escritura y balance de ecuaciones químicas", desc:"Cómo escribir y balancear ecuaciones químicas paso a paso.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/4-1-escritura-y-balance-de-ecuaciones-quimicas"},
+          {src:"Khan Academy", title:"El mol y el número de Avogadro", desc:"Video que introduce el concepto de mol, esencial para balancear y trabajar con ecuaciones.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:estequiometria/xa105e22a677145a0:peso-formula-y-mol/v/the-mole-and-avogadro-s-number"}
+        ]
+      },
+      estequiometria: {
+        title: "Estequiometría",
+        desc: "Relaciones cuantitativas entre reactivos y productos.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Estequiometría de la reacción", desc:"Capítulo completo sobre cálculos estequiométricos con ejemplos resueltos.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/4-3-estequiometria-de-la-reaccion"},
+          {src:"Khan Academy", title:"Práctica: estequiometría de reactivo limitante", desc:"Ejercicios interactivos sobre reactivo limitante y rendimiento.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:estequiometria/xa105e22a677145a0:reactivo-limitante/e/limiting_reagent_stoichiometry"}
+        ]
+      },
+      velocidad_reaccion: {
+        title: "Velocidad y equilibrio de las reacciones",
+        desc: "Factores que afectan la rapidez de una reacción y el equilibrio químico.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Resumen del capítulo de reacciones", desc:"Resumen sobre tipos de reacciones, estequiometría y conceptos relacionados.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/4-resumen"}
+        ]
+      }
+    }
+  },
+
+  acidos_bases: {
+    name: "Ácidos y Bases",
+    icon: "🧫",
+    color: "#c792ea",
+    subtopics: {
+      teorias_acido_base: {
+        title: "Teorías de ácidos y bases",
+        desc: "Teorías de Arrhenius, Brønsted-Lowry y Lewis.",
+        links: [
+          {src:"Khan Academy", title:"Ácidos y bases de Arrhenius", desc:"Artículo sobre la primera teoría de ácidos y bases, base para las teorías posteriores.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:estados-de-la-materia/xa105e22a677145a0:neutralizacion-acido-base/a/arrhenius-acids-and-bases"},
+          {src:"OpenStax - Química 2ed", title:"Ácidos y bases de Lewis", desc:"Capítulo sobre las teorías de Brønsted-Lowry y Lewis para ácidos y bases.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/15-2-acidos-y-bases-de-lewis"}
+        ]
+      },
+      ph_poh: {
+        title: "Escala de pH y pOH",
+        desc: "Cómo se mide la acidez o basicidad de una sustancia.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"pH y pOH", desc:"Explicación de la escala de pH y pOH y cómo calcularlas.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/14-2-ph-y-poh"}
+        ]
+      },
+      reacciones_neutralizacion: {
+        title: "Fuerza relativa y reacciones de neutralización",
+        desc: "Reacción entre un ácido y una base para formar una sal y agua.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Fuerza relativa de los ácidos y las bases", desc:"Cómo determinar si un ácido o base es fuerte o débil y su comportamiento al reaccionar.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/14-3-fuerza-relativa-de-los-acidos-y-las-bases"}
+        ]
+      },
+      indicadores: {
+        title: "Titulaciones e indicadores",
+        desc: "Uso de indicadores y titulaciones para identificar ácidos y bases.",
+        links: [
+          {src:"OpenStax - Química 2ed", title:"Titulaciones ácido-base", desc:"Cómo funcionan las titulaciones y los indicadores en reacciones ácido-base.", url:"https://openstax.org/books/qu%C3%ADmica-2ed/pages/14-7-titulaciones-acido-base"}
+        ]
+      }
+    }
+  },
+
+  quimica_organica: {
+    name: "Química Orgánica",
+    icon: "🌿",
+    color: "#9ce37d",
+    subtopics: {
+      hidrocarburos: {
+        title: "Hidrocarburos (alcanos, alquenos, alquinos)",
+        desc: "Compuestos formados solo por carbono e hidrógeno.",
+        links: [
+          {src:"Khan Academy", title:"Unidad: Química orgánica", desc:"Unidad introductoria con los fundamentos de la química orgánica y los hidrocarburos.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:quimica-organica"}
+        ]
+      },
+      grupos_funcionales: {
+        title: "Grupos funcionales",
+        desc: "Alcoholes, ácidos carboxílicos, aldehídos, cetonas y aminas.",
+        links: [
+          {src:"Khan Academy", title:"Nomenclatura y propiedades de los ácidos carboxílicos", desc:"Video sobre uno de los principales grupos funcionales orgánicos.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:quimica-organica/xa105e22a677145a0:acidos-carboxilicos-esteres-y-lipidos/v/carboxylic-acid-nomenclature-and-properties"}
+        ]
+      },
+      nomenclatura_organica: {
+        title: "Nomenclatura de compuestos orgánicos",
+        desc: "Reglas IUPAC para nombrar compuestos orgánicos básicos.",
+        links: [
+          {src:"Khan Academy", title:"Nomenclatura de ácidos carboxílicos", desc:"Video sobre cómo nombrar ácidos carboxílicos según las reglas IUPAC.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:quimica-organica/xa105e22a677145a0:acidos-carboxilicos-esteres-y-lipidos/v/carboxylic-acid-naming"}
+        ]
+      },
+      polimeros_biomoleculas: {
+        title: "Polímeros y biomoléculas",
+        desc: "Macromoléculas presentes en los seres vivos y materiales cotidianos.",
+        links: [
+          {src:"Khan Academy", title:"Unidad: Química orgánica (macromoléculas)", desc:"Unidad que incluye fundamentos relacionados con polímeros y biomoléculas.", url:"https://es.khanacademy.org/science/quimica-pe-pre-u/xa105e22a677145a0:quimica-organica"}
+        ]
+      }
+    }
+  }
+};
+
+let currentTopic = null;
+let history = [];
+
+function renderHome(){
+  const grid = document.getElementById('topicsGrid');
+  grid.innerHTML = '';
+  Object.keys(DATA).forEach(key=>{
+    const t = DATA[key];
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.onclick = () => openTopic(key);
+    const count = Object.keys(t.subtopics).length;
+    card.innerHTML = `
+      <div class="accent-bar" style="background:${t.color}"></div>
+      <div class="icon">${t.icon}</div>
+      <div class="name">${t.name}</div>
+      <div class="count">${count} subtemas</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openTopic(key){
+  currentTopic = key;
+  history.push('home');
+  const t = DATA[key];
+  document.getElementById('screenTitle').textContent = t.name;
+  document.getElementById('eyebrow').textContent = 'Subtemas';
+  const list = document.getElementById('subtopicsList');
+  list.innerHTML = '';
+  Object.keys(t.subtopics).forEach((subKey, i)=>{
+    const sub = t.subtopics[subKey];
+    const item = document.createElement('div');
+    item.className = 'list-item';
+    item.onclick = () => openSubtopic(key, subKey);
+    item.innerHTML = `
+      <div class="num">${(i+1).toString().padStart(2,'0')}</div>
+      <div class="body">
+        <div class="title">${sub.title}</div>
+        <div class="desc">${sub.desc}</div>
+      </div>
+      <div class="arrow">›</div>
+    `;
+    list.appendChild(item);
+  });
+  showScreen('screen-subtopics');
+}
+
+function openSubtopic(topicKey, subKey){
+  history.push('subtopics');
+  const t = DATA[topicKey];
+  const sub = t.subtopics[subKey];
+  document.getElementById('screenTitle').textContent = sub.title;
+  document.getElementById('eyebrow').textContent = t.name;
+  const list = document.getElementById('linksList');
+  list.innerHTML = '';
+  sub.links.forEach(link=>{
+    const a = document.createElement('a');
+    a.className = 'link-card';
+    a.href = link.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.innerHTML = `
+      <div class="src">${link.src}</div>
+      <div class="ttl">${link.title}</div>
+      <div class="desc">${link.desc}</div>
+      <div class="go">Abrir recurso &#8599;</div>
+    `;
+    list.appendChild(a);
+  });
+  showScreen('screen-links');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('backBtn').classList.toggle('hidden', id === 'screen-home');
+  window.scrollTo(0,0);
+}
+
+function goBack(){
+  const prev = history.pop();
+  if(!prev || prev === 'home'){
+    document.getElementById('screenTitle').textContent = 'Descubre la Química';
+    document.getElementById('eyebrow').textContent = 'Grado 10° y 11°';
+    showScreen('screen-home');
+  } else if(prev === 'subtopics'){
+    document.getElementById('eyebrow').textContent = 'Subtemas';
+    document.getElementById('screenTitle').textContent = DATA[currentTopic].name;
+    showScreen('screen-subtopics');
+  }
+}
+
+renderHome();
+</script>
+</body>
+</html>
